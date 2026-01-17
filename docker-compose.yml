@@ -1,0 +1,52 @@
+services:
+  questdb:
+    image: questdb/questdb:8.2.1
+    container_name: dtao-questdb
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # Web Console & REST API
+      - "8812:8812"   # PostgreSQL wire protocol
+      - "9009:9009"   # InfluxDB line protocol
+    volumes:
+      - questdb_data:/var/lib/questdb
+    environment:
+      - QDB_PG_USER=admin
+      - QDB_PG_PASSWORD=quest
+      - QDB_PG_SELECT_CACHE_ENABLED=true
+      - QDB_PG_INSERT_CACHE_ENABLED=true
+      - QDB_CAIRO_MAX_UNCOMMITTED_ROWS=500000
+      - QDB_CAIRO_COMMIT_LAG=10000
+      - QDB_SHARED_WORKER_COUNT=4
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: dtao-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  questdb_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: dtao-network
+

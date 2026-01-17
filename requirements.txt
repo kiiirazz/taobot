@@ -1,0 +1,26 @@
+# Bittensor SDK (assumed installed)
+bittensor>=8.0.0
+
+# Database
+psycopg[binary]>=3.1.0
+psycopg-pool>=3.2.0
+
+# Cache
+redis>=5.0.0
+hiredis>=2.3.0
+
+# Async
+aiohttp>=3.9.0
+aiodns>=3.1.0
+
+# Utils
+python-dotenv>=1.0.0
+structlog>=24.1.0
+
+# Type hints
+typing-extensions>=4.9.0
+
+
+
+
+
